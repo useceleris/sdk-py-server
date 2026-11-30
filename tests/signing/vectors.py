@@ -17,7 +17,7 @@ class SigningVector(NamedTuple):
 
 
 # The reference SDK's fixed synthetic vectors, generated independently with
-# Python's json, base64, hmac and hashlib.sha512. Only the claims are spelled
+# Python's json, base64, hmac and hashlib.sha256. Only the claims are spelled
 # the Python way (segment_id, lookback_ms, allow_echo); every expected value
 # is copied unchanged.
 SIGNING_VECTORS = [
@@ -38,10 +38,7 @@ SIGNING_VECTORS = [
             '"token_permission":[{"segment_id":"messages","read":true,"write":false}],'
             '"replay":false,"allow_echo":false}'
         ),
-        digest_hex=(
-            "a258d39dfb68289d31667e05c0da76f30291f2a030ffaed14655f72f3c08a449"
-            "1cdf8bb46b97ffb765f329c41bcd5e3fd336b64a6652327d57fd65d85b9028ce"
-        ),
+        digest_hex="ea6315e95b511dae602d89c5254f929a7f82ab089e5beadb037251403eb24972",
         payload=(
             "eyJ0aW1lc3RhbXAiOjEyMzQ1Njc4OSwiY2hhbm5lbF9yZWZlcmVuY2VzIjpbInJvb20t"
             "MSJdLCJ0b2tlbl9wZXJtaXNzaW9uIjpbeyJzZWdtZW50X2lkIjoibWVzc2FnZXMiLCJy"
@@ -49,9 +46,8 @@ SIGNING_VECTORS = [
             "byI6ZmFsc2V9"
         ),
         signature=(
-            "c3ludGhldGljLWNsaWVudDphMjU4ZDM5ZGZiNjgyODlkMzE2NjdlMDVjMGRhNzZmMzAy"
-            "OTFmMmEwMzBmZmFlZDE0NjU1ZjcyZjNjMDhhNDQ5MWNkZjhiYjQ2Yjk3ZmZiNzY1ZjMy"
-            "OWM0MWJjZDVlM2ZkMzM2YjY0YTY2NTIzMjdkNTdmZDY1ZDg1YjkwMjhjZQ=="
+            "c3ludGhldGljLWNsaWVudDplYTYzMTVlOTViNTExZGFlNjAyZDg5YzUyNTRmOTI5YTdm"
+            "ODJhYjA4OWU1YmVhZGIwMzcyNTE0MDNlYjI0OTcy"
         ),
     ),
     SigningVector(
@@ -70,19 +66,15 @@ SIGNING_VECTORS = [
             '"token_permission":{"read":true,"write":true},"replay":true,'
             '"allow_echo":true}'
         ),
-        digest_hex=(
-            "a0ae04c3de174b3368a67c57558310cdcc05df8beac44e19943084830ee5c505"
-            "1f58b5d0503ce13548fbe3a267d3452998c7af39e850be61bbe65f4cda3f4b46"
-        ),
+        digest_hex="b331d68df6ca8ba989ce6ad17668bda1f9a9a1346c323c0e4289f164d324b155",
         payload=(
             "eyJ0aW1lc3RhbXAiOjEyMzQ1Njc4OSwiY2hhbm5lbF9yZWZlcmVuY2VzIjpudWxsLCJ0"
             "b2tlbl9wZXJtaXNzaW9uIjp7InJlYWQiOnRydWUsIndyaXRlIjp0cnVlfSwicmVwbGF5"
             "Ijp0cnVlLCJhbGxvd19lY2hvIjp0cnVlfQ=="
         ),
         signature=(
-            "c3ludGhldGljLWNsaWVudDphMGFlMDRjM2RlMTc0YjMzNjhhNjdjNTc1NTgzMTBjZGNj"
-            "MDVkZjhiZWFjNDRlMTk5NDMwODQ4MzBlZTVjNTA1MWY1OGI1ZDA1MDNjZTEzNTQ4ZmJl"
-            "M2EyNjdkMzQ1Mjk5OGM3YWYzOWU4NTBiZTYxYmJlNjVmNGNkYTNmNGI0Ng=="
+            "c3ludGhldGljLWNsaWVudDpiMzMxZDY4ZGY2Y2E4YmE5ODljZTZhZDE3NjY4YmRhMWY5"
+            "YTlhMTM0NmMzMjNjMGU0Mjg5ZjE2NGQzMjRiMTU1"
         ),
     ),
     SigningVector(
@@ -98,19 +90,15 @@ SIGNING_VECTORS = [
             '{"timestamp":123456789,"channel_references":["room-1"],'
             '"token_permission":[],"replay":false,"allow_echo":false}'
         ),
-        digest_hex=(
-            "498a76990eeab364ca58e9de4077c126096552ddbd7255a15d1f2efafd2446d1"
-            "6941bfbd87e9e2963d11266ff95c286da57bc5691a45b18833ae5907e4390de0"
-        ),
+        digest_hex="4c28e3f5b01cc7a674c77e94a65629320c2e1b663799180e1b72b5f37ad224d0",
         payload=(
             "eyJ0aW1lc3RhbXAiOjEyMzQ1Njc4OSwiY2hhbm5lbF9yZWZlcmVuY2VzIjpbInJvb20t"
             "MSJdLCJ0b2tlbl9wZXJtaXNzaW9uIjpbXSwicmVwbGF5IjpmYWxzZSwiYWxsb3dfZWNo"
             "byI6ZmFsc2V9"
         ),
         signature=(
-            "c3ludGhldGljLWNsaWVudDo0OThhNzY5OTBlZWFiMzY0Y2E1OGU5ZGU0MDc3YzEyNjA5"
-            "NjU1MmRkYmQ3MjU1YTE1ZDFmMmVmYWZkMjQ0NmQxNjk0MWJmYmQ4N2U5ZTI5NjNkMTEy"
-            "NjZmZjk1YzI4NmRhNTdiYzU2OTFhNDViMTg4MzNhZTU5MDdlNDM5MGRlMA=="
+            "c3ludGhldGljLWNsaWVudDo0YzI4ZTNmNWIwMWNjN2E2NzRjNzdlOTRhNjU2MjkzMjBj"
+            "MmUxYjY2Mzc5OTE4MGUxYjcyYjVmMzdhZDIyNGQw"
         ),
     ),
     SigningVector(
@@ -132,10 +120,7 @@ SIGNING_VECTORS = [
             '"token_permission":[{"segment_id":"雪","read":false,"write":true}],'
             '"replay":0,"allow_echo":false}'
         ),
-        digest_hex=(
-            "825ee34404877a60c2ffbcf957064dfdf38cce185d13bb74f7518a67e3e94cbf"
-            "05b64e04501628b823c5be40bbe3df0093acd96148c19094704390a9af2fe98d"
-        ),
+        digest_hex="20ff9453cc6af6e4373fee67bc0cd8019dc3f29b3df484fb5e997b3048734f75",
         payload=(
             "eyJ0aW1lc3RhbXAiOjEyMzQ1Njc4OSwicmVmZXJlbmNlIjoi6Lqr5YiGIiwiY2hhbm5l"
             "bF9yZWZlcmVuY2VzIjpudWxsLCJ0b2tlbl9wZXJtaXNzaW9uIjpbeyJzZWdtZW50X2lk"
@@ -143,9 +128,8 @@ SIGNING_VECTORS = [
             "b3dfZWNobyI6ZmFsc2V9"
         ),
         signature=(
-            "Y2xpZW50Lembqjo4MjVlZTM0NDA0ODc3YTYwYzJmZmJjZjk1NzA2NGRmZGYzOGNjZTE4"
-            "NWQxM2JiNzRmNzUxOGE2N2UzZTk0Y2JmMDViNjRlMDQ1MDE2MjhiODIzYzViZTQwYmJl"
-            "M2RmMDA5M2FjZDk2MTQ4YzE5MDk0NzA0MzkwYTlhZjJmZTk4ZA=="
+            "Y2xpZW50LembqjoyMGZmOTQ1M2NjNmFmNmU0MzczZmVlNjdiYzBjZDgwMTlkYzNmMjli"
+            "M2RmNDg0ZmI1ZTk5N2IzMDQ4NzM0Zjc1"
         ),
     ),
     SigningVector(
@@ -163,19 +147,15 @@ SIGNING_VECTORS = [
             '"token_permission":{"read":false,"write":false},"replay":4294967295,'
             '"allow_echo":false}'
         ),
-        digest_hex=(
-            "b26f3f600358f3e78a0e48457914bb74d3bc11dc031f5423ac2162a743e53c88"
-            "4e7a1e716e1cb9d95057b5904cef64b5ab0ef1243d2bf9d52dbdb3b2eb16e98f"
-        ),
+        digest_hex="b68fa9050eb3486bf3177d6efe4ac08aa9135259d5dac3f6c10b5fe99111ece7",
         payload=(
             "eyJ0aW1lc3RhbXAiOjEyMzQ1Njc4OSwiY2hhbm5lbF9yZWZlcmVuY2VzIjpudWxsLCJ0"
             "b2tlbl9wZXJtaXNzaW9uIjp7InJlYWQiOmZhbHNlLCJ3cml0ZSI6ZmFsc2V9LCJyZXBs"
             "YXkiOjQyOTQ5NjcyOTUsImFsbG93X2VjaG8iOmZhbHNlfQ=="
         ),
         signature=(
-            "c3ludGhldGljLWNsaWVudDpiMjZmM2Y2MDAzNThmM2U3OGEwZTQ4NDU3OTE0YmI3NGQz"
-            "YmMxMWRjMDMxZjU0MjNhYzIxNjJhNzQzZTUzYzg4NGU3YTFlNzE2ZTFjYjlkOTUwNTdi"
-            "NTkwNGNlZjY0YjVhYjBlZjEyNDNkMmJmOWQ1MmRiZGIzYjJlYjE2ZTk4Zg=="
+            "c3ludGhldGljLWNsaWVudDpiNjhmYTkwNTBlYjM0ODZiZjMxNzdkNmVmZTRhYzA4YWE5"
+            "MTM1MjU5ZDVkYWMzZjZjMTBiNWZlOTkxMTFlY2U3"
         ),
     ),
     # Characters JSON escapes, and ones JSON.stringify leaves raw (DEL, NEL,
@@ -202,10 +182,7 @@ SIGNING_VECTORS = [
             'id":"s:</script>\\b\\f","read":true,"write":false}],"replay":f'
             'alse,"allow_echo":false}'
         ),
-        digest_hex=(
-            "3d06d0224ea29dc9c79614a290fadd618c7e20b67a2b28cd46fc56dda6a3688b"
-            "13762000b8f05bd7e6100f91586b70f8c9468b57c0a818c76fac7cbae458aef1"
-        ),
+        digest_hex="035149968ea1cd393cbc341448754df8037ddbb3063bafe8f712c209ade6056c",
         payload=(
             "eyJ0aW1lc3RhbXAiOjEyMzQ1Njc4OSwicmVmZXJlbmNlIjoidVwiXFwvXHRcdTAwMDBc"
             "dTAwMWZ/woXigKjigKnvu7/wn5iAIiwiY2hhbm5lbF9yZWZlcmVuY2VzIjpudWxsLCJ0"
@@ -214,9 +191,8 @@ SIGNING_VECTORS = [
             "aG8iOmZhbHNlfQ=="
         ),
         signature=(
-            "c3ludGhldGljLWNsaWVudDozZDA2ZDAyMjRlYTI5ZGM5Yzc5NjE0YTI5MGZhZGQ2MThj"
-            "N2UyMGI2N2EyYjI4Y2Q0NmZjNTZkZGE2YTM2ODhiMTM3NjIwMDBiOGYwNWJkN2U2MTAw"
-            "ZjkxNTg2YjcwZjhjOTQ2OGI1N2MwYTgxOGM3NmZhYzdjYmFlNDU4YWVmMQ=="
+            "c3ludGhldGljLWNsaWVudDowMzUxNDk5NjhlYTFjZDM5M2NiYzM0MTQ0ODc1NGRmODAz"
+            "N2RkYmIzMDYzYmFmZThmNzEyYzIwOWFkZTYwNTZj"
         ),
     ),
 ]

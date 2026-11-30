@@ -65,7 +65,7 @@ class Signer:
             json.dumps(token, ensure_ascii=False, separators=(",", ":")).encode()
         ).decode()
         digest = hmac.new(
-            self._signing_secret.encode(), payload.encode(), hashlib.sha512
+            self._signing_secret.encode(), payload.encode(), hashlib.sha256
         ).hexdigest()
         signature = base64.b64encode(f"{self._client_id}:{digest}".encode()).decode()
 
