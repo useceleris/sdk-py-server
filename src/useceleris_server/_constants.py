@@ -9,7 +9,7 @@ MAXIMUM_TIMESTAMP_MS = 253_402_300_799_999
 # The server's largest replay lookback: an unsigned 32-bit millisecond count.
 MAXIMUM_REPLAY_LOOKBACK_MS = 4_294_967_295
 
-MAXIMUM_CHANNEL_REFERENCE_LENGTH = 255
+MAXIMUM_CHANNEL_REFERENCE_LENGTH = 128
 
 # The kinds a channel scope or segment permission names; error paths leave
 # them out, so a failure is reported at the field the caller wrote.

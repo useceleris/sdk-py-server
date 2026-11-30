@@ -68,7 +68,7 @@ broad = signer.sign(
 
 | Claim         | Values                                                                                                                                                                                           | Default  |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
-| `channels`    | `{"kind": "all"}`, or `{"kind": "restricted", "references": [...]}`: at least one reference, no repeats, each 1 to 255 ASCII letters, digits, hyphens or underscores                              | Required |
+| `channels`    | `{"kind": "all"}`, or `{"kind": "restricted", "references": [...]}`: at least one reference, no repeats, each 1 to 128 ASCII letters, digits, hyphens or underscores                              | Required |
 | `permissions` | `{"kind": "all", "read": bool, "write": bool}`, or `{"kind": "restricted", "segments": [{"segment_id": str, "read": bool, "write": bool}, ...]}`: segment ids non-empty, without CR or LF, no repeats; an empty list grants nothing | Required |
 | `reference`   | The identity peers see in message metadata and presence: non-empty, without a colon, CR or LF                                                                                                     | Not set  |
 | `replay`      | `False`, `True` for the server's default replay window, or `{"lookback_ms": int}` from 0 to 4294967295                                                                                            | `False`  |
