@@ -104,6 +104,7 @@ def qualification_client(
     callback = claims if callable(claims) else (lambda request: claims)
 
     return create_client(
+        app_id=app_id(),
         base_url=websocket_url(),
         allow_insecure_loopback=True,
         credential_provider=create_credential_provider(signer=signer, claims=callback),

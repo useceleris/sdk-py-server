@@ -76,7 +76,9 @@ def harness_with(claims: object) -> Harness:
         claims=claims,  # type: ignore[arg-type]
     )
     channel = create_client(
-        base_url="wss://example.invalid", credential_provider=provider
+        app_id="app_0123456789abcdef0123456789abcdef",
+        base_url="wss://example.invalid",
+        credential_provider=provider,
     ).channel("room-1")
     harness = Harness(channel)
     channel.events().on_state_change(harness.states.append)

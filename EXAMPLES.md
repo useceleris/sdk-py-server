@@ -75,6 +75,8 @@ Credentials are short-lived: sign fresh per request, never cache or backdate.
 When a trusted server itself consumes realtime, `create_credential_provider` bridges the signer to the client's credential provider: fresh claims and a fresh timestamp per connection attempt.
 
 ```python
+import os
+
 from useceleris_client import create_client
 
 from useceleris_server import (
@@ -100,7 +102,8 @@ def claims_for(request: CredentialRequest) -> SigningClaims:
 
 
 client = create_client(
-    credential_provider=create_credential_provider(signer=signer, claims=claims_for)
+    app_id=os.environ["CELERIS_APP_ID"],
+    credential_provider=create_credential_provider(signer=signer, claims=claims_for),
 )
 channel = client.channel("room-42")
 await channel.connect()

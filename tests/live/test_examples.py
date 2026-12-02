@@ -127,6 +127,7 @@ async def test_mints_credentials_through_the_endpoint_and_connects_with_them(
     # The endpoint's credentials drive a real connection: the demo user is
     # read-only on "chat", so a publish is denied while reads work.
     reader = create_client(
+        app_id=os.environ["CELERIS_APP_ID"],
         base_url=websocket_url(),
         allow_insecure_loopback=True,
         credential_provider=provide,
