@@ -11,6 +11,9 @@ PUBLIC_NAMES = [
     "ClaimsCallback",
     "CredentialRequest",
     "Credentials",
+    "HttpPublishError",
+    "HttpPublishResult",
+    "Publisher",
     "ReplayLookback",
     "RestrictedChannels",
     "RestrictedSegments",
@@ -20,6 +23,7 @@ PUBLIC_NAMES = [
     "SigningClaims",
     "SupportsSign",
     "create_credential_provider",
+    "create_publisher",
     "create_signer",
 ]
 

@@ -5,6 +5,7 @@ import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import TypeVar
+from urllib.parse import urlsplit
 
 from useceleris_client import (
     Channel,
@@ -46,6 +47,23 @@ def websocket_url() -> str:
 
 
 # end function websocket_url
+
+
+def http_base_url() -> str:
+    url = urlsplit(websocket_url())
+    scheme = "https" if url.scheme == "wss" else "http"
+
+    return url._replace(scheme=scheme).geturl()
+
+
+# end function http_base_url
+
+
+def app_id() -> str:
+    return os.environ["CELERIS_APP_ID"]
+
+
+# end function app_id
 
 
 def client_id() -> str:

@@ -21,7 +21,7 @@ _SURROGATE = re.compile("[\ud800-\udfff]")
 _CHANNEL_REFERENCE = re.compile("[A-Za-z0-9_-]+")
 
 
-def _check_well_formed(value: str) -> str:
+def check_well_formed(value: str) -> str:
     if not value:
         raise PydanticCustomError("text", "Must not be empty")
 
@@ -31,7 +31,7 @@ def _check_well_formed(value: str) -> str:
     return value
 
 
-# end function _check_well_formed
+# end function check_well_formed
 
 
 def _check_identifier(value: str) -> str:
@@ -118,7 +118,7 @@ _KIND = Discriminator(
 )
 
 
-WellFormedText: TypeAlias = Annotated[str, AfterValidator(_check_well_formed)]
+WellFormedText: TypeAlias = Annotated[str, AfterValidator(check_well_formed)]
 
 Identifier: TypeAlias = Annotated[WellFormedText, AfterValidator(_check_identifier)]
 
@@ -247,13 +247,13 @@ Timestamp: TypeAlias = Annotated[
 TIMESTAMP = TypeAdapter(Timestamp)
 
 
-class _SignerOptions(TypedDict):
+class SignerOptions(TypedDict):
     client_id: ColonFreeIdentifier
     signing_secret: WellFormedText
     clock: Callable[[], int] | None
 
 
-# end class _SignerOptions
+# end class SignerOptions
 
 
-SIGNER_OPTIONS = TypeAdapter(_SignerOptions)
+SIGNER_OPTIONS = TypeAdapter(SignerOptions)

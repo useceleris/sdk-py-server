@@ -17,3 +17,9 @@ CLAIM_KINDS = frozenset({"all", "restricted"})
 
 # The two shapes a replay claim takes, named the same way.
 REPLAY_SHAPES = frozenset({"enabled", "lookback"})
+
+DEFAULT_BASE_URL = "https://realtime.useceleris.com"
+
+# The server accepts an X-Celeris-Message-Id and an X-Celeris-Reference of 1
+# to 128 visible ASCII characters.
+MAXIMUM_PUBLISH_HEADER_LENGTH = 128

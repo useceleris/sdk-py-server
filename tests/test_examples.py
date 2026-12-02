@@ -25,6 +25,8 @@ def permissions_for(user: User, channel_reference: str) -> _celeris.SegmentPermi
 
 
 signer: _celeris.Signer
+
+publisher: _celeris.Publisher
 """
 
 
