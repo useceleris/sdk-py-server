@@ -108,6 +108,43 @@ await channel.connect()
 
 `claims_for` is authoritative: nothing from the request can widen scope beyond what it returns. If it returns invalid claims, the connection attempt fails with the client's generic `Transport` error, which never repeats what went wrong; check a claims function by signing its result directly, `signer.sign(claims_for(request))`, which raises a `ConfigurationError` naming the claim and the rule. It may also be an `async def`, for claims that need a database lookup; cancelling the connection attempt while it runs cancels it, and nothing is signed.
 
+## A backend that publishes over HTTP
+
+A backend that only sends messages uses a publisher, with no WebSocket. The publisher takes the signer's options and the app id. Each call signs its own request with a fresh timestamp. The SDK does not retry.
+
+```python
+import asyncio
+import os
+
+from useceleris_server import HttpPublishError, create_publisher
+
+publisher = create_publisher(
+    app_id=os.environ["CELERIS_APP_ID"],
+    client_id=os.environ["CELERIS_CLIENT_ID"],
+    signing_secret=os.environ["CELERIS_SIGNING_SECRET"],
+)
+
+try:
+    # http_publish is synchronous, so an asyncio application runs it on a
+    # worker thread.
+    result = await asyncio.to_thread(
+        publisher.http_publish,
+        channel="room-42",
+        segment="chat",
+        payload='{"order": 17, "state": "ready"}',
+        # The server sends a message id only once in 120 seconds, so a retry
+        # with the same id is safe.
+        message_id="order-17-ready",
+        reference="billing-service",
+    )
+    print(result.message_id, result.timestamp)
+except HttpPublishError as error:
+    # The status, the server's message and the wait time, if the server gave one.
+    print(error.status, error.server_message, error.retry_after_seconds)
+```
+
+A subscriber of `chat` on `room-42` receives the exact payload bytes, with `order-17-ready` as the message id and `billing-service` as the token reference.
+
 ## Errors
 
 ```python
@@ -125,8 +162,8 @@ except ConfigurationError as error:
     print(error.code, error)
 ```
 
-Errors name the option or claim that failed and the rule it broke, never the secret, the claims or the input.
+Errors name the option, claim or field that failed and the rule it broke, never the secret, the claims or the input.
 
 ## What never appears here
 
-Signing in a browser, secrets in client code, a second transport or reconnect implementation, credential caching, or a dependency from the client on this package: the dependency runs server to client only.
+Signing in a browser, secrets in client code, a WebSocket transport or reconnect implementation, credential caching, a retry of a refused HTTP publish, or a dependency from the client on this package: the dependency runs server to client only.

@@ -10,7 +10,7 @@ Use full domain words: `signing_secret`, `channel_references`, `segment_id`, `cr
 
 Solve the problem in front of you with the simplest structure that stays readable. No registries, factories, event frameworks, dependency-injection containers or wrapper layers. A helper earns its place only by removing real, present duplication. Prefer a function over a class, and a method on an existing class over a new class.
 
-Signing uses only the standard library (`json`, `base64`, `hmac`, `hashlib`): no cryptography dependency.
+Signing uses only the standard library (`json`, `base64`, `hmac`, `hashlib`): no cryptography dependency. The HTTP publish uses `urllib.request` from the standard library: no HTTP client dependency. The request has `Content-Type: application/octet-stream`, because urllib otherwise adds a form content type to the raw body.
 
 ## Maintainability
 

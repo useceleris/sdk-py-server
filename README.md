@@ -4,7 +4,7 @@
 [![Python versions](https://img.shields.io/pypi/pyversions/useceleris-server)](https://pypi.org/project/useceleris-server/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/useceleris/sdk-py-server/blob/main/LICENSE)
 
-Credential signing for Celeris on trusted servers, plus the bridge from the signer to [`useceleris-client`](https://pypi.org/project/useceleris-client/)'s credential provider.
+Credential signing and HTTP publish for Celeris on trusted servers, plus the bridge from the signer to [`useceleris-client`](https://pypi.org/project/useceleris-client/)'s credential provider.
 
 ## How it fits
 
@@ -15,7 +15,7 @@ app --(your session)--> your credential endpoint --signer.sign()--> {payload, si
 app --(payload, signature)--> Celeris
 ```
 
-A backend that itself publishes or receives uses `useceleris-client` like any other application, and signs its own credentials in-process.
+A backend that only sends messages uses `http_publish`, with no WebSocket. A backend that receives uses `useceleris-client` like any other application, and signs its own credentials in-process.
 
 ## Install
 
@@ -156,9 +156,66 @@ The provider calls `claims(request)` for every connection attempt, awaits it if 
 
 [examples/quickstart.py](https://github.com/useceleris/sdk-py-server/blob/main/examples/quickstart.py) is a complete worker that connects, subscribes, publishes and lists presence.
 
+## Publish over HTTP
+
+A backend that only sends messages does not need a WebSocket. `create_publisher` takes the signer's options and your app id. `http_publish` sends one message to one segment:
+
+```python
+import os
+
+from useceleris_server import create_publisher
+
+publisher = create_publisher(
+    app_id=os.environ["CELERIS_APP_ID"],
+    client_id=os.environ["CELERIS_CLIENT_ID"],
+    signing_secret=os.environ["CELERIS_SIGNING_SECRET"],
+)
+
+result = publisher.http_publish(
+    channel="room-42",
+    segment="chat",
+    payload="Order 17 is ready.",  # str is sent as UTF-8; bytes are sent unchanged
+    message_id="order-17-ready",  # optional
+    reference="billing-service",  # optional
+    timeout=10,  # optional, in seconds
+)
+print(result.message_id, result.timestamp)
+```
+
+`http_publish` is synchronous. In an asyncio application, run it on a worker thread:
+
+```python
+import asyncio
+
+result = await asyncio.to_thread(
+    publisher.http_publish, channel="room-42", segment="chat", payload=b"\x00\x01"
+)
+```
+
+Each call signs its request with a fresh timestamp and sends one `POST`. The request has `Content-Type: application/octet-stream`. The SDK does not retry. It does not follow a redirect: a 3xx answer is a refusal. Subscribers of the segment receive the exact payload bytes.
+
+- `payload` is a `str` or `bytes` of at least 1 byte.
+- `message_id` and `reference` each have 1 to 128 visible ASCII characters (`!` to `~`). When the server got the same message id on the channel in the last 120 seconds, it accepts the call and does not send the message again. Thus, a retry with the same id is safe. Subscribers see `reference` as the token reference of the message. Without them, the server makes them.
+- `base_url` is `https://realtime.useceleris.com` by default. Set it only for a local or self-hosted stack. It is an absolute `http` or `https` URL with no user name, password, query string or fragment. A path prefix is kept.
+- The result has `message_id` and `timestamp` (RFC 3339) from the server.
+
+A status other than 2xx raises `HttpPublishError`, with `code` `"HttpPublish"`. It has `status`, `server_message` (the server's `message`, or `None`) and `retry_after_seconds` (`None` when the server gives no wait time). Its text is always "The server refused the HTTP publish." and never holds the server's text, the secret, the signature or the body:
+
+```python
+from useceleris_server import HttpPublishError
+
+try:
+    publisher.http_publish(channel="room-42", segment="chat", payload="hello")
+except HttpPublishError as error:
+    # For example: 429 Account message rate limit exceeded 3
+    print(error.status, error.server_message, error.retry_after_seconds)
+```
+
+A request that does not complete raises the error of `urllib.request` unchanged, such as `urllib.error.URLError` or `TimeoutError`.
+
 ## Errors
 
-Every failure raises `ConfigurationError` from `useceleris_client`, with `code` `"Configuration"`. Its message names each option or claim that failed and the rule it broke, never the value, the secret or the claims:
+Every invalid option, claim or request raises `ConfigurationError` from `useceleris_client`, with `code` `"Configuration"`, before any network work. Its message names each option, claim or field that failed and the rule it broke, never the value, the secret or the claims:
 
 ```python
 from useceleris_client import ConfigurationError
@@ -180,6 +237,8 @@ except ConfigurationError as error:
 | `create_signer()`              | `client_id` is empty or contains a colon, CR or LF; `signing_secret` is empty; either holds unpaired surrogates; `clock` is not callable |
 | `Signer.sign()`                | The claims are invalid, or `clock()` raised or returned something other than an `int` from 1 to 253402300799999            |
 | `create_credential_provider()` | `signer` has no callable `sign`, or `claims` is not callable                                                              |
+| `create_publisher()`           | An option of `create_signer()` is invalid; `app_id` is empty or has a character other than an ASCII letter, a digit or an underscore; `base_url` is not an absolute `http` or `https` URL, or has a user name, a password, a query string or a fragment |
+| `Publisher.http_publish()`     | `channel` breaks the claims rule; `segment` is empty or has CR or LF; `payload` is not `str` or `bytes`, is empty or holds unpaired surrogates; `message_id` or `reference` is not 1 to 128 visible ASCII characters; `timeout` is not a number above 0; `clock()` fails as for `sign()`; the base URL is `https` and Python has no `ssl` module |
 
 An unknown keyword argument is Python's own `TypeError`.
 
@@ -204,7 +263,7 @@ uv run nox
 CELERIS_CLIENT_SOURCE=../sdk-py-client uv run --frozen nox
 ```
 
-`uv sync` creates `.venv` with the package and its development tools at the versions in `uv.lock`. `uv run nox` runs the whole check: lint, `mypy --strict`, the unit suites on every supported Python (which also type-check every Python snippet in this README and in EXAMPLES.md), and the package check (build, install the wheel, verify its contents and dependencies, and sign every shared vector with it). `uv run nox -s live` runs the acceptance suites against a real Celeris stack, reading `CELERIS_WS_URL`, `CELERIS_CLIENT_ID` and `CELERIS_SIGNING_SECRET` from a gitignored `.env` or the environment.
+`uv sync` creates `.venv` with the package and its development tools at the versions in `uv.lock`. `uv run nox` runs the whole check: lint, `mypy --strict`, the unit suites on every supported Python (which also type-check every Python snippet in this README and in EXAMPLES.md), and the package check (build, install the wheel, verify its contents and dependencies, and sign every shared vector with it). `uv run nox -s live` runs the acceptance suites against a real Celeris stack, reading `CELERIS_WS_URL`, `CELERIS_APP_ID`, `CELERIS_CLIENT_ID` and `CELERIS_SIGNING_SECRET` from a gitignored `.env` or the environment. The HTTP publish test sends to the `http` or `https` form of `CELERIS_WS_URL`.
 
 `useceleris-client` comes from PyPI, so a client release precedes the server release that requires it. To work against an unreleased client, set `CELERIS_CLIENT_SOURCE` to its checkout and pass `--frozen`, so uv keeps the lock instead of resolving a version PyPI does not have yet. `make release` runs the check, builds, and uploads to PyPI from a clean git tree; `make release-test` rehearses on TestPyPI, and `make smoke` installs the published version in a fresh environment. Both release targets check against the client on PyPI, even when `CELERIS_CLIENT_SOURCE` is set.
 
