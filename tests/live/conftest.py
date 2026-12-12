@@ -12,6 +12,8 @@ REQUIRED = [
     "CELERIS_APP_ID",
     "CELERIS_CLIENT_ID",
     "CELERIS_SIGNING_SECRET",
+    "CELERIS_WEBHOOK_SECRET",
+    "CELERIS_WEBHOOK_PORT",
 ]
 
 
@@ -43,9 +45,10 @@ def realtime() -> str:
 
     if missing:
         pytest.exit(
-            f"{', '.join(missing)} not set. Copy the four CELERIS_* values into "
+            f"{', '.join(missing)} not set. Copy the six CELERIS_* values into "
             "a local .env (gitignored): CELERIS_WS_URL, CELERIS_APP_ID, "
-            "CELERIS_CLIENT_ID and CELERIS_SIGNING_SECRET. Any stack works.",
+            "CELERIS_CLIENT_ID, CELERIS_SIGNING_SECRET, CELERIS_WEBHOOK_SECRET "
+            "and CELERIS_WEBHOOK_PORT. Any stack works.",
             returncode=1,
         )
 

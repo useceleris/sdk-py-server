@@ -80,6 +80,20 @@ def signing_secret() -> str:
 # end function signing_secret
 
 
+def webhook_secret() -> str:
+    return os.environ["CELERIS_WEBHOOK_SECRET"]
+
+
+# end function webhook_secret
+
+
+def webhook_port() -> int:
+    return int(os.environ["CELERIS_WEBHOOK_PORT"])
+
+
+# end function webhook_port
+
+
 def unique_channel_reference(label: str) -> str:
     return f"pyqual-server-{label}-{now_ms()}-{next(_channel_counter)}"
 
