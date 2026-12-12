@@ -216,6 +216,44 @@ except HttpPublishError as error:
 
 A request that does not complete raises the error of `urllib.request` unchanged, such as `urllib.error.URLError` or `TimeoutError`.
 
+## Verify a webhook
+
+Celeris signs each webhook delivery with the secret of the endpoint. `verify_webhook` checks one delivery. Give it the value of the `Celeris-Signature` header, the body that you received and the endpoint secret:
+
+```python
+import json
+import os
+from typing import Any
+
+from useceleris_server import WebhookVerificationError, verify_webhook
+
+
+def handle_webhook(signature_header: str, body: bytes) -> int:
+    try:
+        verify_webhook(
+            signature_header=signature_header,
+            body=body,
+            secret=os.environ["CELERIS_WEBHOOK_SECRET"],
+        )
+    except WebhookVerificationError as error:
+        print(error.reason)
+        return 400  # the delivery is not valid
+
+    events: list[dict[str, Any]] = json.loads(body)["events"]
+
+    for event in events:
+        print(event["id"], event["type"], event["data"])
+
+    return 200
+```
+
+- `body` is `bytes`, or a `str` that the function encodes as UTF-8. The signature is for the exact bytes. Do not parse and serialize the body before the check.
+- `tolerance_seconds` is 300 by default. The function refuses a delivery when its timestamp and the clock have a larger difference in seconds.
+- `clock` is optional. It is the same millisecond clock that `create_signer` takes.
+- The function returns `None` when the delivery is valid. It does not parse the body.
+
+An invalid delivery raises `WebhookVerificationError`, with `code` `"WebhookVerification"`. Its `reason` is `"MalformedHeader"`, `"SignatureMismatch"` or `"TimestampOutsideTolerance"`. Its text is fixed for each reason. It never holds the header, the signature, the body or the secret.
+
 ## Errors
 
 Every invalid option, claim or request raises `ConfigurationError` from `useceleris_client`, with `code` `"Configuration"`, before any network work. Its message names each option, claim or field that failed and the rule it broke, never the value, the secret or the claims:
@@ -242,6 +280,7 @@ except ConfigurationError as error:
 | `create_credential_provider()` | `signer` has no callable `sign`, or `claims` is not callable                                                              |
 | `create_publisher()`           | An option of `create_signer()` is invalid; `app_id` is empty or has a character other than an ASCII letter, a digit or an underscore; `base_url` is not an absolute `http` or `https` URL, or has a user name, a password, a query string or a fragment |
 | `Publisher.http_publish()`     | `channel` breaks the claims rule; `segment` is empty or has CR or LF; `payload` is not `str` or `bytes`, is empty or holds unpaired surrogates; `message_id` or `reference` is not 1 to 128 visible ASCII characters; `timeout` is not a number above 0; `clock()` fails as for `sign()`; the base URL is `https` and Python has no `ssl` module |
+| `verify_webhook()`             | `signature_header` is not a `str`; `body` is not `str` or `bytes`, or holds unpaired surrogates; `secret` is empty or holds unpaired surrogates; `tolerance_seconds` is not an `int` of 0 or more; `clock()` fails as for `sign()` |
 
 An unknown keyword argument is Python's own `TypeError`.
 
@@ -268,7 +307,7 @@ uv pip install -e ../sdk-py-client
 CELERIS_CLIENT_SOURCE=../sdk-py-client uv run --no-sync nox
 ```
 
-`uv sync --frozen` creates `.venv` with the package and its development tools at the versions in `uv.lock`. `uv pip install -e ../sdk-py-client` replaces the released client in `.venv` with the checkout. Use `uv run --no-sync` for each command, because a sync (`uv run` without `--no-sync`, or `uv sync`) puts the released client back in `.venv`. The nox command runs the whole check: lint, `mypy --strict`, the unit suites on every supported Python (which also type-check every Python snippet in this README and in EXAMPLES.md), and the package check (build, install the wheel, verify its contents and dependencies, and sign every shared vector with it). `CELERIS_CLIENT_SOURCE=../sdk-py-client uv run --no-sync nox -s live` runs the acceptance suites against a real Celeris stack, reading `CELERIS_WS_URL`, `CELERIS_APP_ID`, `CELERIS_CLIENT_ID` and `CELERIS_SIGNING_SECRET` from a gitignored `.env` or the environment. The HTTP publish test sends to the `http` or `https` form of `CELERIS_WS_URL`.
+`uv sync --frozen` creates `.venv` with the package and its development tools at the versions in `uv.lock`. `uv pip install -e ../sdk-py-client` replaces the released client in `.venv` with the checkout. Use `uv run --no-sync` for each command, because a sync (`uv run` without `--no-sync`, or `uv sync`) puts the released client back in `.venv`. The nox command runs the whole check: lint, `mypy --strict`, the unit suites on every supported Python (which also type-check every Python snippet in this README and in EXAMPLES.md), and the package check (build, install the wheel, verify its contents and dependencies, and sign every shared vector with it). `CELERIS_CLIENT_SOURCE=../sdk-py-client uv run --no-sync nox -s live` runs the acceptance suites against a real Celeris stack, reading `CELERIS_WS_URL`, `CELERIS_APP_ID`, `CELERIS_CLIENT_ID`, `CELERIS_SIGNING_SECRET`, `CELERIS_WEBHOOK_SECRET` and `CELERIS_WEBHOOK_PORT` from a gitignored `.env` or the environment. The HTTP publish test sends to the `http` or `https` form of `CELERIS_WS_URL`. `CELERIS_WEBHOOK_SECRET` is the signing secret of a webhook endpoint of the app. `CELERIS_WEBHOOK_PORT` is the local port of that endpoint. The app needs a webhook endpoint with the URL `http://host.docker.internal:{port}/celeris-webhooks` and the `message` event. `celeris-sdk-specs/docs/dev-stack.md` shows how to make one on the local dev stack. The webhook test listens on that port, publishes one message and verifies the delivery.
 
 `pyproject.toml` and `uv.lock` name the released `useceleris-client` from PyPI, so a client release precedes the server release that requires it. `CELERIS_CLIENT_SOURCE` makes nox install the client from its checkout in each session. Without the link, the check fails where the code gives `app_id` to a client. `make release` runs the check, builds, and uploads to PyPI from a clean git tree; `make release-test` rehearses on TestPyPI, and `make smoke` installs the published version in a fresh environment. Both release targets check against the client on PyPI, even when `CELERIS_CLIENT_SOURCE` is set.
 

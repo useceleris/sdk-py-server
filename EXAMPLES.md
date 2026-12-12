@@ -148,6 +148,37 @@ except HttpPublishError as error:
 
 A subscriber of `chat` on `room-42` receives the exact payload bytes, with `order-17-ready` as the message id and `billing-service` as the token reference.
 
+## A webhook receiver
+
+A backend that receives webhooks checks each delivery before it uses the body. It gives the raw body bytes to `verify_webhook` and answers 400 to a delivery that is not valid.
+
+```python
+import json
+import os
+
+from useceleris_server import WebhookVerificationError, verify_webhook
+
+
+def receive_webhook(signature_header: str, body: bytes) -> int:
+    try:
+        verify_webhook(
+            signature_header=signature_header,  # the Celeris-Signature header
+            body=body,  # the raw bytes, not parsed
+            secret=os.environ["CELERIS_WEBHOOK_SECRET"],
+        )
+    except WebhookVerificationError as error:
+        # MalformedHeader, SignatureMismatch or TimestampOutsideTolerance.
+        print(error.reason)
+        return 400
+
+    for event in json.loads(body)["events"]:
+        print(event["type"], event["data"])
+
+    return 200
+```
+
+The function refuses a delivery that is more than 300 seconds old or early. Set `tolerance_seconds` to change this limit.
+
 ## Errors
 
 ```python

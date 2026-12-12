@@ -26,3 +26,6 @@ DEFAULT_BASE_URL = "https://realtime.useceleris.com"
 # The server accepts an X-Celeris-Message-Id and an X-Celeris-Reference of 1
 # to 128 visible ASCII characters.
 MAXIMUM_PUBLISH_HEADER_LENGTH = 128
+
+# The largest difference, in seconds, between a webhook's t and the clock.
+DEFAULT_WEBHOOK_TOLERANCE_SECONDS = 300

@@ -22,9 +22,11 @@ PUBLIC_NAMES = [
     "Signer",
     "SigningClaims",
     "SupportsSign",
+    "WebhookVerificationError",
     "create_credential_provider",
     "create_publisher",
     "create_signer",
+    "verify_webhook",
 ]
 
 

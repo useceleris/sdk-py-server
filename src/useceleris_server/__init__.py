@@ -25,6 +25,7 @@ from useceleris_server._publisher import (
     create_publisher,
 )
 from useceleris_server._signer import Signer, create_signer
+from useceleris_server._webhook import WebhookVerificationError, verify_webhook
 
 __all__ = [
     "AllChannels",
@@ -44,7 +45,9 @@ __all__ = [
     "Signer",
     "SigningClaims",
     "SupportsSign",
+    "WebhookVerificationError",
     "create_credential_provider",
     "create_publisher",
     "create_signer",
+    "verify_webhook",
 ]
