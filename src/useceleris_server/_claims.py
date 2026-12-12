@@ -8,6 +8,7 @@ from typing_extensions import NotRequired, TypedDict
 
 from useceleris_server._constants import (
     MAXIMUM_CHANNEL_REFERENCE_LENGTH,
+    MAXIMUM_CLIENT_ID_BYTES,
     MAXIMUM_REPLAY_LOOKBACK_MS,
     MAXIMUM_TIMESTAMP_MS,
     MINIMUM_TIMESTAMP_MS,
@@ -52,6 +53,21 @@ def _check_colon_free(value: str) -> str:
 
 
 # end function _check_colon_free
+
+
+def _check_client_id(value: str) -> str:
+    _check_colon_free(value)
+
+    if len(value.encode("utf-8")) > MAXIMUM_CLIENT_ID_BYTES:
+        raise PydanticCustomError(
+            "client_id",
+            f"Must be at most {MAXIMUM_CLIENT_ID_BYTES} UTF-8 bytes",
+        )
+
+    return value
+
+
+# end function _check_client_id
 
 
 def _check_channel_reference(value: str) -> str:
@@ -125,6 +141,8 @@ Identifier: TypeAlias = Annotated[WellFormedText, AfterValidator(_check_identifi
 ColonFreeIdentifier: TypeAlias = Annotated[
     WellFormedText, AfterValidator(_check_colon_free)
 ]
+
+ClientId: TypeAlias = Annotated[WellFormedText, AfterValidator(_check_client_id)]
 
 ChannelReference: TypeAlias = Annotated[str, AfterValidator(_check_channel_reference)]
 
@@ -248,7 +266,7 @@ TIMESTAMP = TypeAdapter(Timestamp)
 
 
 class SignerOptions(TypedDict):
-    client_id: ColonFreeIdentifier
+    client_id: ClientId
     signing_secret: WellFormedText
     clock: Callable[[], int] | None
 

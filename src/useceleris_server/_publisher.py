@@ -121,6 +121,20 @@ def _check_payload(value: object) -> str | bytes:
 # end function _check_payload
 
 
+def _check_publish_segment(value: str) -> str:
+    if any(0 <= ord(ch) <= 0x1F or 0x7F <= ord(ch) <= 0x9F for ch in value):
+        raise PydanticCustomError("segment", "Must not contain control characters")
+
+    return value
+
+
+# end function _check_publish_segment
+
+
+PublishSegment: TypeAlias = Annotated[
+    Identifier, AfterValidator(_check_publish_segment)
+]
+
 PublishHeaderValue: TypeAlias = Annotated[
     str, AfterValidator(_check_publish_header_value)
 ]
@@ -136,7 +150,7 @@ class _PublisherOptions(SignerOptions):
 
 class _HttpPublishRequest(TypedDict):
     channel: ChannelReference
-    segment: Identifier
+    segment: PublishSegment
     payload: Annotated[str | bytes, PlainValidator(_check_payload)]
     message_id: PublishHeaderValue | None
     reference: PublishHeaderValue | None

@@ -11,6 +11,9 @@ MAXIMUM_REPLAY_LOOKBACK_MS = 4_294_967_295
 
 MAXIMUM_CHANNEL_REFERENCE_LENGTH = 128
 
+# Matches MAX_CLIENT_ID_LENGTH in celeris-realtime.
+MAXIMUM_CLIENT_ID_BYTES = 128
+
 # The kinds a channel scope or segment permission names; error paths leave
 # them out, so a failure is reported at the field the caller wrote.
 CLAIM_KINDS = frozenset({"all", "restricted"})

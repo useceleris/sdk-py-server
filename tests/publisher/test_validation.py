@@ -21,6 +21,10 @@ PLAIN_URL_RULE = (
     [
         ({"client_id": ""}, "client_id: Must not be empty."),
         ({"client_id": "client:one"}, "client_id: Must not contain a colon, CR or LF."),
+        (
+            {"client_id": "c" * 129},
+            "client_id: Must be at most 128 UTF-8 bytes.",
+        ),
         ({"signing_secret": ""}, "signing_secret: Must not be empty."),
         ({"clock": 1}, "clock: Input should be callable."),
         ({"base_url": "wss://realtime.example.com"}, ABSOLUTE_URL_RULE),
@@ -83,6 +87,10 @@ def test_refuses_an_unknown_option_and_a_missing_app_id() -> None:
         ({"channel": "c" * 129}, "channel: Must be at most 128 characters."),
         ({"segment": ""}, "segment: Must not be empty."),
         ({"segment": "chat\nroom"}, "segment: Must not contain CR or LF."),
+        (
+            {"segment": "chat\troom"},
+            "segment: Must not contain control characters.",
+        ),
         ({"payload": ""}, "payload: Must not be empty."),
         ({"payload": b""}, "payload: Must not be empty."),
         ({"payload": 42}, "payload: Must be str or bytes."),
