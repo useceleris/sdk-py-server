@@ -13,10 +13,7 @@ The PyPI project `useceleris-server` has a GitHub Actions trusted publisher with
 | Workflow | `release.yml` |
 | Environment | `release` |
 
-The repository also has:
-
-- a protected `release` branch, which holds the reviewed source of each release;
-- a `release` environment with a required reviewer.
+The repository also has a `release` environment with a required reviewer.
 
 ## Prepare a release
 
@@ -24,11 +21,11 @@ The repository also has:
 2. Make sure that `main` has the changes and that its CI passes.
 3. Make a `release-prep/x.y.z` branch from `main`.
 4. Set the final `x.y.z` version in `pyproject.toml`, three numbers without a suffix. Set the `useceleris-client` requirement to the published client version, then run `uv lock`.
-5. Open a pull request from `release-prep/x.y.z` into `release`. Merge it after review.
+5. Open a pull request from `release-prep/x.y.z` into `main`. Merge it after review.
 
 ## Release
 
-1. In GitHub Actions, open **Release**. Click **Run workflow** and select the `release` branch. On any other branch, the workflow skips all jobs.
+1. In GitHub Actions, open **Release**. Click **Run workflow** and select the `main` branch. On any other branch, the workflow skips all jobs.
 2. The workflow checks the version and runs `uv run --locked nox` without `CELERIS_CLIENT_SOURCE`, so the suites run against the client from PyPI that `uv.lock` pins. Then it builds the wheel and the source distribution, and imports the wheel in a clean environment.
 3. The `publish` job waits at the `release` environment. Review the run, then select **Approve and deploy**.
 4. The job uploads the files that the build job made, then makes the tag `vx.y.z` on the release commit and the GitHub release.

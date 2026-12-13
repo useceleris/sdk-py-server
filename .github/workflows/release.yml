@@ -13,10 +13,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The workflow file lives on main so that GitHub can dispatch it. A release
-  # runs only from the reviewed release branch.
+  # A maintainer starts this workflow manually, from main only.
   release-version:
-    if: github.ref == 'refs/heads/release'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -42,7 +41,7 @@ jobs:
   # against the client from PyPI that uv.lock pins, so the client must be
   # published first.
   check:
-    if: github.ref == 'refs/heads/release'
+    if: github.ref == 'refs/heads/main'
     needs: release-version
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -60,7 +59,7 @@ jobs:
       - run: uv run --locked nox
 
   build:
-    if: github.ref == 'refs/heads/release'
+    if: github.ref == 'refs/heads/main'
     needs: [release-version, check]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -82,7 +81,7 @@ jobs:
           retention-days: 30
 
   publish:
-    if: github.ref == 'refs/heads/release'
+    if: github.ref == 'refs/heads/main'
     needs: [release-version, build]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
