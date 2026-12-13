@@ -1,16 +1,11 @@
-# Releases this package to PyPI. Run from the repository root:
+# Checks and builds this package. Run from the repository root:
 #
-#   make release-test   rehearse on TestPyPI
-#   make release        publish to PyPI; needs a clean git tree
-#   make smoke          install the published version in a fresh environment
-#   make dist           check and build without uploading (optional)
+#   make check   the full check (nox) against the committed uv.lock
+#   make dist    check and build, without an upload
+#   make smoke   install the published version in a fresh environment
 #
-# Both uploads run `make dist` first, which runs the full check (nox) against
-# the committed uv.lock, then builds; nothing is uploaded if any step fails.
-#
-# Unless UV_PUBLISH_TOKEN is set, uv asks for a username, then a password:
-# enter __token__, then the API token. A TestPyPI token is separate from a
-# PyPI one.
+# The Release workflow publishes to PyPI; see docs/release.md. Do not upload
+# from a local machine.
 
 NAME := $(shell sed -n 's/^name = "\(.*\)"/\1/p' pyproject.toml)
 VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)
@@ -19,7 +14,7 @@ MODULE := $(subst -,_,$(NAME))
 # A release is checked against the published client it pins.
 unexport CELERIS_CLIENT_SOURCE
 
-.PHONY: check dist committed release-test release smoke
+.PHONY: check dist smoke
 
 check:
 	uv run --locked nox
@@ -27,16 +22,6 @@ check:
 dist: check
 	rm -rf dist
 	uv build
-
-committed:
-	@test -z "$$(git status --porcelain)" || { echo "Commit or stash your changes first: a release must match a commit."; exit 1; }
-
-release-test: dist
-	uv publish --publish-url https://test.pypi.org/legacy/
-
-release: committed dist
-	@echo "Uploading $(NAME) $(VERSION) to PyPI. A version can never be uploaded twice."
-	uv publish
 
 # --prerelease allow also accepts a pre-release version.
 smoke:
