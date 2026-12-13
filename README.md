@@ -299,7 +299,7 @@ An unknown keyword argument is Python's own `TypeError`.
 
 ## Development
 
-The code of this repository gives `app_id` to each client that it makes. The released `useceleris-client` does not have that option, so link the local client checkout until the client release. Clone `sdk-py-client` beside this repository, then:
+To work against a client change that is not released, link the local client checkout. Clone `sdk-py-client` beside this repository, then:
 
 ```sh
 uv sync --frozen
@@ -309,7 +309,7 @@ CELERIS_CLIENT_SOURCE=../sdk-py-client uv run --no-sync nox
 
 `uv sync --frozen` creates `.venv` with the package and its development tools at the versions in `uv.lock`. `uv pip install -e ../sdk-py-client` replaces the released client in `.venv` with the checkout. Use `uv run --no-sync` for each command, because a sync (`uv run` without `--no-sync`, or `uv sync`) puts the released client back in `.venv`. The nox command runs the whole check: lint, `mypy --strict`, the unit suites on every supported Python (which also type-check every Python snippet in this README and in EXAMPLES.md), and the package check (build, install the wheel, verify its contents and dependencies, and sign every shared vector with it). `CELERIS_CLIENT_SOURCE=../sdk-py-client uv run --no-sync nox -s live` runs the acceptance suites against a real Celeris stack, reading `CELERIS_WS_URL`, `CELERIS_APP_ID`, `CELERIS_CLIENT_ID`, `CELERIS_SIGNING_SECRET`, `CELERIS_WEBHOOK_SECRET` and `CELERIS_WEBHOOK_PORT` from a gitignored `.env` or the environment. The HTTP publish test sends to the `http` or `https` form of `CELERIS_WS_URL`. `CELERIS_WEBHOOK_SECRET` is the signing secret of a webhook endpoint of the app. `CELERIS_WEBHOOK_PORT` is the local port of that endpoint. The app needs a webhook endpoint with the URL `http://host.docker.internal:{port}/celeris-webhooks` and the `message` event. `celeris-sdk-specs/docs/dev-stack.md` shows how to make one on the local dev stack. The webhook test listens on that port, publishes one message and verifies the delivery.
 
-`pyproject.toml` and `uv.lock` name the released `useceleris-client` from PyPI, so a client release precedes the server release that requires it. `CELERIS_CLIENT_SOURCE` makes nox install the client from its checkout in each session. Without the link, the check fails where the code gives `app_id` to a client. `make release` runs the check, builds, and uploads to PyPI from a clean git tree; `make release-test` rehearses on TestPyPI, and `make smoke` installs the published version in a fresh environment. Both release targets check against the client on PyPI, even when `CELERIS_CLIENT_SOURCE` is set.
+`pyproject.toml` and `uv.lock` name the released `useceleris-client` from PyPI, so a client release precedes the server release that requires it. `CELERIS_CLIENT_SOURCE` makes nox install the client from its checkout in each session. The Release workflow publishes to PyPI; see [docs/release.md](docs/release.md). `make smoke` installs the published version in a fresh environment.
 
 Give a runtime dependency a range (`uv add "httpx>=0.28,<1"`) and pin a development tool exactly (`uv add --group dev "coverage==7.10.0"`). Read [CONVENTIONS.md](https://github.com/useceleris/sdk-py-server/blob/main/CONVENTIONS.md) before contributing, and [SECURITY.md](https://github.com/useceleris/sdk-py-server/blob/main/SECURITY.md) before reporting a vulnerability.
 

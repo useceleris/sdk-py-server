@@ -14,9 +14,9 @@ concurrency:
 
 jobs:
   # Lint, mypy --strict, the unit suites on every supported Python and the
-  # package check. No service stack. The released client has no app_id
-  # option, so each nox session installs the client from its checkout
-  # (CELERIS_CLIENT_SOURCE).
+  # package check. No service stack. Each nox session installs the client
+  # from its checkout (CELERIS_CLIENT_SOURCE), so a change that needs a client
+  # change of the same branch is tested with it.
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
