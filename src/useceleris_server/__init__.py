@@ -1,4 +1,4 @@
-"""Celeris credential signing for trusted servers."""
+"""Celeris credential signing and HTTP publish for trusted servers."""
 
 from useceleris_client import CredentialRequest, Credentials
 
@@ -18,7 +18,14 @@ from useceleris_server._credential_provider import (
     SupportsSign,
     create_credential_provider,
 )
+from useceleris_server._publisher import (
+    HttpPublishError,
+    HttpPublishResult,
+    Publisher,
+    create_publisher,
+)
 from useceleris_server._signer import Signer, create_signer
+from useceleris_server._webhook import WebhookVerificationError, verify_webhook
 
 __all__ = [
     "AllChannels",
@@ -27,6 +34,9 @@ __all__ = [
     "ClaimsCallback",
     "CredentialRequest",
     "Credentials",
+    "HttpPublishError",
+    "HttpPublishResult",
+    "Publisher",
     "ReplayLookback",
     "RestrictedChannels",
     "RestrictedSegments",
@@ -35,6 +45,9 @@ __all__ = [
     "Signer",
     "SigningClaims",
     "SupportsSign",
+    "WebhookVerificationError",
     "create_credential_provider",
+    "create_publisher",
     "create_signer",
+    "verify_webhook",
 ]

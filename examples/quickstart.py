@@ -4,7 +4,8 @@ It signs its own short-lived credentials and consumes realtime through
 useceleris-client: the pattern for a backend worker, not a browser. The
 signing secret never leaves this process.
 
-Run with CELERIS_WS_URL, CELERIS_CLIENT_ID and CELERIS_SIGNING_SECRET set.
+Run with CELERIS_WS_URL, CELERIS_APP_ID, CELERIS_CLIENT_ID and
+CELERIS_SIGNING_SECRET set.
 """
 
 import asyncio
@@ -62,6 +63,7 @@ def report(error: ChannelError) -> None:
 
 async def main() -> None:
     client = create_client(
+        app_id=os.environ["CELERIS_APP_ID"],
         base_url=os.environ["CELERIS_WS_URL"],
         # A local ws:// stack; production uses wss://.
         allow_insecure_loopback=True,

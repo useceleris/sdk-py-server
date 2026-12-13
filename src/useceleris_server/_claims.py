@@ -8,6 +8,7 @@ from typing_extensions import NotRequired, TypedDict
 
 from useceleris_server._constants import (
     MAXIMUM_CHANNEL_REFERENCE_LENGTH,
+    MAXIMUM_CLIENT_ID_BYTES,
     MAXIMUM_REPLAY_LOOKBACK_MS,
     MAXIMUM_TIMESTAMP_MS,
     MINIMUM_TIMESTAMP_MS,
@@ -21,7 +22,7 @@ _SURROGATE = re.compile("[\ud800-\udfff]")
 _CHANNEL_REFERENCE = re.compile("[A-Za-z0-9_-]+")
 
 
-def _check_well_formed(value: str) -> str:
+def check_well_formed(value: str) -> str:
     if not value:
         raise PydanticCustomError("text", "Must not be empty")
 
@@ -31,7 +32,7 @@ def _check_well_formed(value: str) -> str:
     return value
 
 
-# end function _check_well_formed
+# end function check_well_formed
 
 
 def _check_identifier(value: str) -> str:
@@ -52,6 +53,21 @@ def _check_colon_free(value: str) -> str:
 
 
 # end function _check_colon_free
+
+
+def _check_client_id(value: str) -> str:
+    _check_colon_free(value)
+
+    if len(value.encode("utf-8")) > MAXIMUM_CLIENT_ID_BYTES:
+        raise PydanticCustomError(
+            "client_id",
+            f"Must be at most {MAXIMUM_CLIENT_ID_BYTES} UTF-8 bytes",
+        )
+
+    return value
+
+
+# end function _check_client_id
 
 
 def _check_channel_reference(value: str) -> str:
@@ -118,13 +134,15 @@ _KIND = Discriminator(
 )
 
 
-WellFormedText: TypeAlias = Annotated[str, AfterValidator(_check_well_formed)]
+WellFormedText: TypeAlias = Annotated[str, AfterValidator(check_well_formed)]
 
 Identifier: TypeAlias = Annotated[WellFormedText, AfterValidator(_check_identifier)]
 
 ColonFreeIdentifier: TypeAlias = Annotated[
     WellFormedText, AfterValidator(_check_colon_free)
 ]
+
+ClientId: TypeAlias = Annotated[WellFormedText, AfterValidator(_check_client_id)]
 
 ChannelReference: TypeAlias = Annotated[str, AfterValidator(_check_channel_reference)]
 
@@ -247,13 +265,13 @@ Timestamp: TypeAlias = Annotated[
 TIMESTAMP = TypeAdapter(Timestamp)
 
 
-class _SignerOptions(TypedDict):
-    client_id: ColonFreeIdentifier
+class SignerOptions(TypedDict):
+    client_id: ClientId
     signing_secret: WellFormedText
     clock: Callable[[], int] | None
 
 
-# end class _SignerOptions
+# end class SignerOptions
 
 
-SIGNER_OPTIONS = TypeAdapter(_SignerOptions)
+SIGNER_OPTIONS = TypeAdapter(SignerOptions)

@@ -14,12 +14,35 @@ concurrency:
 
 jobs:
   # Lint, mypy --strict, the unit suites on every supported Python and the
-  # package check, with the pinned client from PyPI. No service stack.
+  # package check. No service stack. Each nox session installs the client
+  # from its checkout (CELERIS_CLIENT_SOURCE), so a change that needs a client
+  # change of the same branch is tested with it.
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          path: sdk-py-server
+      # The client checkout uses the branch of the same name when the client
+      # repository has it, else the client's default branch.
+      - name: Pick the client branch
+        id: client-ref
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          status=0
+          git ls-remote --exit-code --heads https://github.com/useceleris/sdk-py-client "refs/heads/$BRANCH" > /dev/null || status=$?
+          if [ "$status" -eq 0 ]; then
+            echo "ref=$BRANCH" >> "$GITHUB_OUTPUT"
+          elif [ "$status" -ne 2 ]; then
+            exit "$status"
+          fi
+      - uses: actions/checkout@v7
+        with:
+          repository: useceleris/sdk-py-client
+          ref: ${{ steps.client-ref.outputs.ref }}
+          path: sdk-py-client
       - uses: actions/setup-python@v7
         with:
           python-version: |
@@ -30,3 +53,6 @@ jobs:
             3.14
       - uses: astral-sh/setup-uv@v10.2.0
       - run: uv run --locked nox
+        working-directory: sdk-py-server
+        env:
+          CELERIS_CLIENT_SOURCE: ../sdk-py-client

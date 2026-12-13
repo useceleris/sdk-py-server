@@ -750,7 +750,7 @@ wheels = [
 
 [[package]]
 name = "useceleris-client"
-version = "1.1.0"
+version = "2.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
@@ -758,14 +758,14 @@ dependencies = [
     { name = "websockets", version = "16.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "websockets", version = "17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/df/bb/498910cb74c942defb0dcf5121aa4d304f56f6f62caaa42e0a63e65d7432/useceleris_client-1.1.0.tar.gz", hash = "sha256:ddaa4cef3dfca559277f160a235df94f87d4d9dc6483cfb89579c2ad45177a15", size = 58155, upload-time = "2026-10-11T02:56:31.583Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ba/03/ea4a5c0d10b5b6d036308022ab84f51f7f470fcac30364fda5bc6b4eaaf5/useceleris_client-2.0.0.tar.gz", hash = "sha256:a801b2d667881a9d2a5b6827c579561245ff9eeb666c108eaebb9e6cf4d1eba6", size = 58783, upload-time = "2026-12-13T04:14:56.325Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/eb/ad/6f2e6c1f1a7f1a2044ea941a18edba9fabf388915771d300c8aa965a7c4c/useceleris_client-1.1.0-py3-none-any.whl", hash = "sha256:041561a2f1fa929c1a57d6ae75d0e171147177b5d906ae9fe5893f7478dff5ed", size = 58831, upload-time = "2026-10-11T02:56:30.419Z" },
+    { url = "https://files.pythonhosted.org/packages/f9/07/2f428d99092a8152037c82027fee54be8f7aed91e48e4a676aa4dd440685/useceleris_client-2.0.0-py3-none-any.whl", hash = "sha256:b599278e14adc2cf65717a4d5938d6c292bf3c3e06d802433fc26ae4b812c8b5", size = 60084, upload-time = "2026-12-13T04:14:55.313Z" },
 ]
 
 [[package]]
 name = "useceleris-server"
-version = "1.1.0"
+version = "2.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "pydantic" },
@@ -787,7 +787,7 @@ dev = [
 requires-dist = [
     { name = "pydantic", specifier = ">=2.13.5,<3" },
     { name = "typing-extensions", specifier = ">=4.14.1" },
-    { name = "useceleris-client", specifier = ">=1.1.0" },
+    { name = "useceleris-client", specifier = ">=2.0.0" },
 ]
 
 [package.metadata.requires-dev]

@@ -123,7 +123,7 @@ def test_names_the_failed_claim_and_rule_without_repeating_the_input() -> None:
 # end function test_names_the_failed_claim_and_rule_without_repeating_the_input
 
 
-@pytest.mark.parametrize("length", [1, 255])
+@pytest.mark.parametrize("length", [1, 128])
 def test_accepts_channel_length(length: int) -> None:
     references = ["a" * length]
 
@@ -144,7 +144,7 @@ def test_accepts_channel_length(length: int) -> None:
         [],
         [""],
         ["a", "a"],
-        ["a" * 256],
+        ["a" * 129],
         ["é"],
         ["a.b"],
         ["a:b"],

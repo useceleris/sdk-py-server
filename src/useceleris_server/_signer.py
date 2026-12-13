@@ -22,11 +22,30 @@ from useceleris_server._parse_error import validate_input
 _CLOCK_FAILED = object()
 
 
-def _now_ms() -> int:
+def now_ms() -> int:
     return time.time_ns() // 1_000_000
 
 
-# end function _now_ms
+# end function now_ms
+
+
+def read_clock_timestamp(clock: Callable[[], int]) -> int:
+    timestamp: object = _CLOCK_FAILED
+
+    with contextlib.suppress(Exception):
+        timestamp = clock()
+
+    # Raised once the clock's own error, which might carry anything, is
+    # suppressed.
+    if timestamp is _CLOCK_FAILED:
+        raise ConfigurationError(
+            "clock() raised an error instead of returning a millisecond timestamp."
+        )
+
+    return validate_input(TIMESTAMP, timestamp, "timestamp from clock()")
+
+
+# end function read_clock_timestamp
 
 
 class Signer:
@@ -47,7 +66,7 @@ class Signer:
         )
         self._client_id = options["client_id"]
         self._signing_secret = options["signing_secret"]
-        self._clock = _now_ms if options["clock"] is None else options["clock"]
+        self._clock = now_ms if options["clock"] is None else options["clock"]
 
     # end method __init__
 
@@ -65,7 +84,7 @@ class Signer:
             json.dumps(token, ensure_ascii=False, separators=(",", ":")).encode()
         ).decode()
         digest = hmac.new(
-            self._signing_secret.encode(), payload.encode(), hashlib.sha512
+            self._signing_secret.encode(), payload.encode(), hashlib.sha256
         ).hexdigest()
         signature = base64.b64encode(f"{self._client_id}:{digest}".encode()).decode()
 
@@ -94,21 +113,7 @@ def _prepare_token_payload(claims: object, clock: Callable[[], int]) -> dict[str
     validated = validate_input(
         SIGNING_CLAIMS, claims, "claims", CLAIM_KINDS | REPLAY_SHAPES
     )
-    timestamp: object = _CLOCK_FAILED
-
-    with contextlib.suppress(Exception):
-        timestamp = clock()
-
-    # Raised once the clock's own error, which might carry anything, is
-    # suppressed.
-    if timestamp is _CLOCK_FAILED:
-        raise ConfigurationError(
-            "clock() raised an error instead of returning a millisecond timestamp."
-        )
-
-    token: dict[str, Any] = {
-        "timestamp": validate_input(TIMESTAMP, timestamp, "timestamp from clock()")
-    }
+    token: dict[str, Any] = {"timestamp": read_clock_timestamp(clock)}
 
     if "reference" in validated:
         token["reference"] = validated["reference"]
